@@ -1,27 +1,57 @@
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
 namespace MauiApp.ViewModels;
 
 public class MainViewModel : INotifyPropertyChanged
 {
-	private int _count;
+	string celsius = "";
+	string fahrenheit = "";
+	bool desdeCelsius = true;
+
+	public ICommand ConvertirCommand { get; }
 
 	public MainViewModel()
 	{
-		IncrementCommand = new Command(() => Count++);
+		ConvertirCommand = new Command(Convertir);
 	}
 
-	public int Count
+	public string Celsius
 	{
-		get => _count;
-		set { if (_count != value) { _count = value; OnPropertyChanged(); } }
+		get => celsius;
+		set { celsius = value; desdeCelsius = true; Avisar("Celsius"); }
 	}
 
-	public ICommand IncrementCommand { get; }
+	public string Fahrenheit
+	{
+		get => fahrenheit;
+		set { fahrenheit = value; desdeCelsius = false; Avisar("Fahrenheit"); }
+	}
+
+	void Convertir()
+	{
+		if (desdeCelsius)
+		{
+			if (double.TryParse(celsius, out double c))
+			{
+				fahrenheit = (c * 9 / 5 + 32).ToString("0.##");
+				Avisar("Fahrenheit");
+			}
+		}
+		else
+		{
+			if (double.TryParse(fahrenheit, out double f))
+			{
+				celsius = ((f - 32) * 5 / 9).ToString("0.##");
+				Avisar("Celsius");
+			}
+		}
+	}
 
 	public event PropertyChangedEventHandler? PropertyChanged;
-	private void OnPropertyChanged([CallerMemberName] string? name = null)
-		=> PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+	void Avisar(string nombre)
+	{
+		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nombre));
+	}
 }

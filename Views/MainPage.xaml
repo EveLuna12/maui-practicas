@@ -4,10 +4,47 @@
              xmlns:vm="clr-namespace:MauiApp.ViewModels"
              x:Class="MauiApp.Views.MainPage"
              x:DataType="vm:MainViewModel"
-             Title="Inicio">
-    <VerticalStackLayout Padding="24" Spacing="16" VerticalOptions="Center">
-        <Label Text="¡Hola, MAUI!" FontSize="28" HorizontalOptions="Center" />
-        <Label Text="{Binding Count, StringFormat='Clics: {0}'}" HorizontalOptions="Center" />
-        <Button Text="Pulsar" Command="{Binding IncrementCommand}" />
+             Background="White"
+
+             Title="Pizzas">
+
+<ScrollView>
+
+    <VerticalStackLayout Padding="30" Spacing="20">        
+        <Label Text="Pide tu pizza" FontSize="26" HorizontalOptions="Center"/>
+
+        <Label Text="Tamaño" FontAttributes="Bold"/>
+
+        <RadioButton x:Name="rdbChica" Content="Chica" GroupName="Tamaño"/>
+        <RadioButton x:Name="rdbMediana" Content="Mediana" GroupName="Tamaño"/>
+        <RadioButton x:Name="rdbGrande" Content="Grande" GroupName="Tamaño"/>
+
+        <HorizontalStackLayout>
+            <CheckBox x:Name="chkJamon"/>
+            <Label Text="Jamón" VerticalOptions="Center"/>
+        </HorizontalStackLayout>
+
+        <HorizontalStackLayout>
+            <CheckBox x:Name="chkPepperoni"/>
+            <Label Text="Pepperoni" VerticalOptions="Center"/>
+        </HorizontalStackLayout>
+
+        <HorizontalStackLayout>
+            <CheckBox x:Name="chkChampinones"/>
+            <Label Text="Champinones" VerticalOptions="Center"/>
+        </HorizontalStackLayout>
+        <Picker x:Name="pckEntrega" Title="Método de entrega">
+            <Picker.ItemsSource>
+                <x:Array Type="{x:Type x:String}">
+                    <x:String>Para llevar</x:String>
+                    <x:String>Entrega a domicilio</x:String>
+                </x:Array>
+            </Picker.ItemsSource>
+        </Picker>
+        <Button Text="Ordenar" Clicked="OnOrdenarClicked"/>
+
+        <Label x:Name="lblResumen" FontSize="18"/>
     </VerticalStackLayout>
+</ScrollView>
+
 </ContentPage>
