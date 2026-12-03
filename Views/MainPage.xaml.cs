@@ -7,10 +7,16 @@ public partial class MainPage : ContentPage
 	public MainPage () => InitializeComponent();
 		
 
-	void OnOrdenarClicked(object sender, EventArgs e)
+	async void OnOrdenarClicked(object sender, EventArgs e)
 	{
+		if (string.IsNullOrWhiteSpace(txtNombre.Text))
+		{
+			await DisplayAlertAsync("Falta el nombre", "Escribe el nombre de la persona antes de ordenar.", "Aceptar");
+			return;	
+		}
+
 		string tamano = "Mediana";
-		int total=120;
+		int total = 150;
 
 		if (rdbChica.IsChecked)
 		{
@@ -35,20 +41,57 @@ public partial class MainPage : ContentPage
 			extras.Add("Pepperoni");
 		if (chkChampinones.IsChecked)
 			extras.Add("Champiñones");
+		if (chkPina.IsChecked)
+			extras.Add("Piña");
+		if (chkExtraQueso.IsChecked)
+			extras.Add("Extra queso");
+		if (chkCebolla.IsChecked)
+			extras.Add("Cebolla");
 
 		total += extras.Count * 10;
 
-
+		string entrega;
 		if (pckEntrega.SelectedIndex == 1)
 		{
 			total += 30;
-			extras.Add("Entrega a domicilio");
+			entrega = "Entrega a domicilio";
 		}
 		else
 		{
-			extras.Add("Para llevar");
+			entrega = "Para llevar";
 		}
-		lblResumen.Text = $"Orden: {tamano} con {string.Join(", ", extras)}\nTotal: ${total}";	
+
+		lblNombrePedido.Text = txtNombre.Text.Trim();
+		lblTipoPizza.Text = tamano;
+		lblEntrega.Text = entrega;
+		lblTotal.Text = $"${total}";
+		MostrarIngredientes(extras);
+		bdrResumen.IsVisible = true;
+	}
+
+	void MostrarIngredientes(IReadOnlyList<string> ingredientes)
+	{
+		grdIngredientes.Children.Clear();
+		grdIngredientes.RowDefinitions.Clear();
+
+		if (ingredientes.Count == 0)
+		{
+			grdIngredientes.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+			var sinIngredientes = new Label { Text = "Sin ingredientes extra" };
+			grdIngredientes.Add(sinIngredientes, 0, 0);
+			Grid.SetColumnSpan(sinIngredientes, 2);
+			return;
+		}
+
+		for (int fila = 0; fila < (ingredientes.Count + 1) / 2; fila++)
+		{
+			grdIngredientes.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+			grdIngredientes.Add(new Label { Text = ingredientes[fila * 2] }, 0, fila);
+
+			int indiceColumnaDerecha = fila * 2 + 1;
+			if (indiceColumnaDerecha < ingredientes.Count)
+				grdIngredientes.Add(new Label { Text = ingredientes[indiceColumnaDerecha] }, 1, fila);
+		}
 	}
 
 }
